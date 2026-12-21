@@ -71,7 +71,20 @@ export async function saveEvent(ev, { refreshConditions = true } = {}) {
   return id;
 }
 
-async function attachConditions(id, data) {
+// Weather lookups are queued (3 at a time) so a large import doesn't flood the weather service.
+const queue = []; let running = 0;
+function pump() {
+  while (running < 3 && queue.length) {
+    running++;
+    const job = queue.shift();
+    job().finally(() => { running--; setTimeout(pump, 120); });
+  }
+}
+function attachConditions(id, data) {
+  return new Promise(resolve => { queue.push(() => attachConditionsNow(id, data).catch(() => {}).then(resolve)); pump(); });
+}
+
+async function attachConditionsNow(id, data) {
   const place = placeByName(data.place) || homePlace();
   const at = new Date(data.at);
   const recent = Math.abs(Date.now() - at.getTime()) < 2 * 3600e3;
@@ -201,7 +214,7 @@ export function guessMapping(headers) {
 function parseDate(dateStr, timeStr) {
   const s = `${dateStr || ''} ${timeStr || ''}`.trim();
   if (!s) return null;
-  let d = new Date(s);
+  let d = new Date(s.replace(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})/, '$1T$2')); // ISO with T works in every browser, incl. Safari
   if (Number.isNaN(d.getTime())) {
     const m = (dateStr || '').match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/); // d/m/y or m/d/y
     if (m) {

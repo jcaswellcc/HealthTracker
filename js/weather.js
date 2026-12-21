@@ -54,6 +54,8 @@ export async function currentOutdoor(place) {
   };
 }
 
+const dayCache = new Map();
+
 // Conditions at a past date/time (for imports and back-dated events).
 export async function historicalOutdoor(place, when) {
   if (!place?.lat) return null;
@@ -62,7 +64,10 @@ export async function historicalOutdoor(place, when) {
   const ageDays = (Date.now() - d.getTime()) / 864e5;
   const q = `latitude=${place.lat}&longitude=${place.lon}&timezone=auto&start_date=${day}&end_date=${day}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m`;
   // The archive lags a few days; recent dates come from the forecast API's past days.
-  const w = ageDays > 6 ? await getJson(`${ARCHIVE}?${q}`) : await getJson(`${FORECAST}?${q}`);
+  // One request per place and day, shared by every event on that day.
+  const key = `${place.lat},${place.lon},${day}`;
+  if (!dayCache.has(key)) dayCache.set(key, ageDays > 6 ? getJson(`${ARCHIVE}?${q}`) : getJson(`${FORECAST}?${q}`));
+  const w = await dayCache.get(key);
   if (!w?.hourly?.time?.length) return null;
   const h = Math.min(23, d.getHours());
   const H = w.hourly;
