@@ -13,7 +13,7 @@ A shared, real-time app where a family logs health events for each member. Every
 | Auth | Firebase Auth, Google sign-in |
 | Hosting | Firebase Hosting |
 | Server jobs | Cloud Functions: hourly weather logging, nightly backup, AI calls |
-| Backup | Nightly JSON export to Google Drive / Cloud Storage |
+| Backup | Nightly JSON export to Cloud Storage; manual downloads to Google Drive |
 | AI | Cloud Function calls the Claude API (key kept server-side); other models can be added later |
 
 ## Screens (see mockups)
@@ -35,7 +35,7 @@ A shared, real-time app where a family logs health events for each member. Every
 - Illness **episodes** (start, end, resolve) and **caught-from** links between members
 - Location per event (home, school, daycare, work, travel) used to fetch weather for the right place
 - Context tags: poor sleep, sick contact, new food, outing, stressful day, pets
-- Photo and document attachments
+- Photo and document attachments (compressed on the phone and stored in Firestore, so they sync and back up with everything else)
 - **Home Assistant** indoor data (temperature, humidity, CO₂, PM2.5) logged hourly and attached to events
 - Medication log with "last given"
 - Severity shading on the calendar; pressure-swing shading on the weather chart
@@ -47,12 +47,11 @@ A shared, real-time app where a family logs health events for each member. Every
 ## Backup & import
 
 **Backup**
-- Nightly server-side backup (Cloud Function, 3:00 AM) to Google Drive › HealthTracker Backups: all collections as JSON, plus photos and attachments
+- Nightly server-side backup (Cloud Function, 3:00 AM) to Cloud Storage: all collections as JSON, including photos and attachments. (A server job can't write to a personal Google Drive without someone's sign-in, so Drive is used for manual downloads instead.)
 - Keeps 30 daily and 12 monthly copies; older ones are pruned automatically
 - Optional family passphrase encrypts each backup (AES-GCM); it's needed to restore and is never stored on the server
 - Each backup is checked after it's written (files re-read, counts and checksums compared) and marked "restorable"
 - "Back up now" button; sync and backup status shown in the app
-- Firestore managed export to Cloud Storage as a second, independent copy
 
 **Restore**
 - Pick a backup by date, preview what's in it, then **merge** (add only what's missing) or **replace** (wipe and restore)
