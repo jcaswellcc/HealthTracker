@@ -30,7 +30,7 @@ const round = (v, d = 1) => (v == null || Number.isNaN(v) ? null : Math.round(v 
 function trend(series, idx) {
   if (!series || idx < 3) return null;
   const d = series[idx] - series[idx - 3];
-  return { change3h: round(d), label: d <= -2 ? 'falling fast' : d < -0.6 ? 'falling' : d >= 2 ? 'rising fast' : d > 0.6 ? 'rising' : 'steady' };
+  return { change3h: round(d), label: d <= -3 ? 'falling fast' : d < -0.6 ? 'falling' : d >= 3 ? 'rising fast' : d > 0.6 ? 'rising' : 'steady' };
 }
 
 // Conditions right now, for a place {lat, lon}.
@@ -96,7 +96,7 @@ export async function dailyHistory(place, days = 14) {
     return {
       date, hi: round(D.temperature_2m_max[i], 0), lo: round(D.temperature_2m_min[i], 0),
       code: D.weather_code[i], conditions: describe(D.weather_code[i]), windMax: round(D.wind_speed_10m_max[i], 0),
-      pressureSwing: round(swing), fastPressure: swing >= 2, humidityAvg: rh.length ? Math.round(rh.reduce((a, b) => a + b, 0) / rh.length) : null
+      pressureSwing: round(swing), fastPressure: swing >= 4, humidityAvg: rh.length ? Math.round(rh.reduce((a, b) => a + b, 0) / rh.length) : null
     };
   });
 }
@@ -130,7 +130,7 @@ function summarize(w) {
     return {
       date, hi: round(D.temperature_2m_max[i], 0), lo: round(D.temperature_2m_min[i], 0),
       code: D.weather_code[i], conditions: describe(D.weather_code[i]), windMax: round(D.wind_speed_10m_max[i], 0),
-      pressureSwing: round(swing), fastPressure: swing >= 2, humidityAvg: rh.length ? Math.round(rh.reduce((a, b) => a + b, 0) / rh.length) : null
+      pressureSwing: round(swing), fastPressure: swing >= 4, humidityAvg: rh.length ? Math.round(rh.reduce((a, b) => a + b, 0) / rh.length) : null
     };
   });
 }

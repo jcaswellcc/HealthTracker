@@ -1,8 +1,8 @@
-// Service worker · Build 3
+// Service worker · Build 4
 // Caches only the app's own files so it opens offline. Your health data is NOT
 // stored here: it lives in Firestore (cloud mode) or IndexedDB (demo mode), so
 // clearing or updating this cache can never erase records.
-const CACHE = 'healthtracker-b3';
+const CACHE = 'healthtracker-b4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/store.js', './js/ui.js', './js/weather.js',

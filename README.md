@@ -1,4 +1,4 @@
-# HealthTracker · Build 3
+# HealthTracker · Build 4
 
 A shared family health tracker. Log health events for each family member; the outdoor weather (and indoor air from Home Assistant) is saved with every event, and you can look for patterns with AI.
 
