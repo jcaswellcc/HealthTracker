@@ -101,6 +101,40 @@ export async function dailyHistory(place, days = 14) {
   });
 }
 
+// Daily summary for any date range (years if needed): archive data up to a week ago,
+// plus the forecast API's recent days. Used for the "All time" AI export.
+export async function dailyRange(place, startISO, endISO) {
+  if (!place?.lat) return null;
+  const base = `latitude=${place.lat}&longitude=${place.lon}&timezone=auto&daily=temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max&hourly=surface_pressure,relative_humidity_2m`;
+  const cut = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const parts = [];
+  if (startISO <= cut) parts.push(getJson(`${ARCHIVE}?${base}&start_date=${startISO}&end_date=${endISO < cut ? endISO : cut}`, 30000));
+  if (endISO > cut) parts.push(getJson(`${FORECAST}?${base}&past_days=7&forecast_days=1`));
+  const res = (await Promise.all(parts)).filter(Boolean);
+  const out = new Map();
+  for (const w of res) for (const d of summarize(w)) if (d.date >= startISO && d.date <= endISO && d.hi != null) out.set(d.date, d);
+  return out.size ? [...out.values()].sort((a, b) => a.date.localeCompare(b.date)) : null;
+}
+
+function summarize(w) {
+  if (!w?.daily) return [];
+  const D = w.daily, H = w.hourly;
+  const byDay = new Map();
+  H.time.forEach((t, j) => { const k = t.slice(0, 10); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(j); });
+  return D.time.map((date, i) => {
+    const hrs = byDay.get(date) || [];
+    const p = hrs.map(j => H.surface_pressure[j]).filter(v => v != null);
+    let swing = 0;
+    for (let k = 3; k < p.length; k++) swing = Math.max(swing, Math.abs(p[k] - p[k - 3]));
+    const rh = hrs.map(j => H.relative_humidity_2m[j]).filter(v => v != null);
+    return {
+      date, hi: round(D.temperature_2m_max[i], 0), lo: round(D.temperature_2m_min[i], 0),
+      code: D.weather_code[i], conditions: describe(D.weather_code[i]), windMax: round(D.wind_speed_10m_max[i], 0),
+      pressureSwing: round(swing), fastPressure: swing >= 2, humidityAvg: rh.length ? Math.round(rh.reduce((a, b) => a + b, 0) / rh.length) : null
+    };
+  });
+}
+
 // Look up a town name → {name, lat, lon}.
 export async function geocode(name) {
   const r = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=en&format=json`);

@@ -1,4 +1,4 @@
-# HealthTracker · Build 2
+# HealthTracker · Build 3
 
 A shared family health tracker. Log health events for each family member; the outdoor weather (and indoor air from Home Assistant) is saved with every event, and you can look for patterns with AI.
 
@@ -87,7 +87,7 @@ Outdoor weather, air quality and pollen come from [Open-Meteo](https://open-mete
 | 4. Calendar (month/year, severity shading) and weather log | ✅ Done |
 | 5. Backup & restore, export, doctor summary | ✅ Download backup, CSV, PDF, restore-merge · ✅ nightly function written (deploy to enable) · ⏳ "Back up now" button, passphrase |
 | 6. Import | ✅ CSV with review, name matching, °F→°C, duplicates, past weather, undo · ⏳ AI notes/photo and HA history |
-| 7. AI analysis | ✅ Anonymized "Copy for AI" to paste into Claude · ⏳ built-in analysis function |
+| 7. AI analysis | ✅ Anonymized export for Claude (copy, or download a file for All time) · ⏳ built-in analysis function |
 | 8. Polish & accessibility | ⏳ |
 
 ## Files

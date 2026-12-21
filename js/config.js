@@ -1,4 +1,4 @@
-// HealthTracker configuration · Build 2
+// HealthTracker configuration · Build 3
 //
 // Paste your Firebase web app config below (Firebase console → Project settings →
 // Your apps → Web app → "SDK setup and configuration" → Config).
@@ -13,5 +13,5 @@ export const firebaseConfig = {
   appId: ''
 };
 
-export const APP_VERSION = '0.1.1';
-export const BUILD = 2;
+export const APP_VERSION = '0.1.2';
+export const BUILD = 3;
